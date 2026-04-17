@@ -1,0 +1,2 @@
+﻿
+"""GhostVault AV package."""
