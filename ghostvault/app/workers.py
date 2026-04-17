@@ -32,3 +32,4 @@ class BackgroundWorker:
     def progress_callback(self, percent: float, message: str) -> None:
         self.queue.put(WorkerMessage("progress", {"percent": percent, "message": message}))
 
+

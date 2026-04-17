@@ -65,7 +65,7 @@ class LSBVideoProtocol(ProtocolBase):
         packet = struct.pack(">Q", len(payload)) + payload
         bits = bytes_to_bits(packet)
         if len(bits) > report.raw_capacity_bytes * 8:
-            raise CapacityError("Capacita video insufficiente per il payload richiesto.")
+            raise CapacityError("Insufficient video capacity for the requested payload.")
 
         output_path = options["output_video"]
         cap = open_video_capture(input_video)
@@ -77,7 +77,7 @@ class LSBVideoProtocol(ProtocolBase):
         )
         if not writer.isOpened():
             cap.release()
-            raise StegoError(f"Impossibile creare il video: {output_path}")
+            raise StegoError(f"Unable to create video: {output_path}")
 
         bit_index = 0
         frame_idx = 0
@@ -104,7 +104,7 @@ class LSBVideoProtocol(ProtocolBase):
             writer.release()
 
         if bit_index < len(bits):
-            raise CapacityError("Payload non completamente scritto nel video.")
+            raise CapacityError("Payload was not fully written into the video.")
         return {"output_path": output_path, "frame_count": meta["frame_count"], "fps": meta["fps"], "capacity": report}
 
     def decode(self, options: dict, progress: callable | None = None) -> dict:
@@ -153,18 +153,19 @@ class LSBVideoProtocol(ProtocolBase):
                                 }
                 frame_idx += 1
                 if progress:
-                    progress(frame_idx / max(1, meta["frame_count"]) * 100.0, f"Lettura frame {frame_idx}/{meta['frame_count']}")
+                    progress(frame_idx / max(1, meta["frame_count"]) * 100.0, f"Reading frame {frame_idx}/{meta['frame_count']}")
         finally:
             cap.release()
 
         if expected_len is None:
-            raise StegoError("Nessun dato estraibile dal video.")
+            raise StegoError("No extractable data found in the video.")
         if len(payload) < expected_len:
-            raise StegoError("Payload video incompleto.")
+            raise StegoError("Incomplete video payload.")
         return {
             "payload": bytes(payload[:expected_len]),
             "frame_count": meta["frame_count"],
             "fps": meta["fps"],
             "input_path": str(Path(options["input_video"]).resolve()),
         }
+
 

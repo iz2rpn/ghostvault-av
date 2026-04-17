@@ -20,7 +20,7 @@ def analyze_video(path: str) -> dict:
     try:
         ok, frame = cap.read()
         if not ok:
-            raise StegoError("Video senza frame validi.")
+            raise StegoError("Video has no valid frames.")
     finally:
         cap.release()
     return {
@@ -71,17 +71,18 @@ def make_preview_image(input_path: str, output_path: str, source_type: str) -> s
         try:
             ok, frame = cap.read()
             if not ok:
-                raise StegoError("Video senza frame validi.")
+                raise StegoError("Video has no valid frames.")
         finally:
             cap.release()
     elif source_type == "images":
         files = list_image_sequence(input_path)
         frame = cv2.imread(str(files[0]), cv2.IMREAD_COLOR)
         if frame is None:
-            raise StegoError(f"Immagine non leggibile: {files[0]}")
+            raise StegoError(f"Unreadable image: {files[0]}")
     else:
-        raise ValueError("Preview disponibile solo per video e immagini.")
+        raise ValueError("Preview is available only for video and images.")
 
     cv2.imwrite(output_path, frame)
     return str(Path(output_path).resolve())
+
 

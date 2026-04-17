@@ -46,7 +46,7 @@ class HybridAVProtocol(ProtocolBase):
             video_cap = self.video_protocol.estimate_capacity(video_options).usable_capacity_bytes
             audio_cap = self.audio_protocol.estimate_capacity(audio_options).usable_capacity_bytes
             if len(video_part) > video_cap or len(audio_part) > audio_cap:
-                raise CapacityError("CapacitÃ  insufficiente per modalitÃ  hybrid split.")
+                raise CapacityError("Insufficient capacity for hybrid split mode.")
             video_result = self.video_protocol.encode(video_part, video_options, progress)
             audio_result = self.audio_protocol.encode(audio_part, audio_options, progress)
             manifest = {
@@ -66,9 +66,10 @@ class HybridAVProtocol(ProtocolBase):
         audio_payload = self.audio_protocol.decode({"input_audio": manifest["audio"], **options.get("audio", {})}, progress)["payload"]
         if manifest["mode"] == "redundancy":
             if video_payload != audio_payload:
-                raise CapacityError("I due payload ridondanti non coincidono.")
+                raise CapacityError("The two redundant payloads do not match.")
             payload = video_payload
         else:
             payload = video_payload + audio_payload
         return {"payload": payload, "manifest": manifest}
+
 

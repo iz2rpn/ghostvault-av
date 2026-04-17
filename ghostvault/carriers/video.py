@@ -13,7 +13,7 @@ from ghostvault.core.common import StegoError
 def open_video_capture(video_path: str) -> cv2.VideoCapture:
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise StegoError(f"Impossibile aprire il video: {video_path}")
+        raise StegoError(f"Unable to open video: {video_path}")
     return cap
 
 
@@ -54,7 +54,7 @@ def create_procedural_video(output_path: str, width: int, height: int, fps: int,
     total_frames = max(1, int(duration * fps))
     writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*fourcc), fps, (width, height))
     if not writer.isOpened():
-        raise StegoError(f"Codec video non supportato o output non apribile: {fourcc}")
+        raise StegoError(f"Unsupported video codec or output cannot be opened: {fourcc}")
     try:
         for frame_index in range(total_frames):
             writer.write(generate_procedural_frame(width, height, frame_index, total_frames, seed=seed, complexity=complexity))
@@ -90,17 +90,17 @@ def read_video_frames(video_path: str) -> tuple[list[np.ndarray], dict]:
     finally:
         cap.release()
     if not frames:
-        raise StegoError("Il video non contiene frame.")
+        raise StegoError("The video contains no frames.")
     return frames, {"fps": fps, "width": width, "height": height, "frame_count": len(frames)}
 
 
 def write_video_frames(output_path: str, frames: list[np.ndarray], fps: float, fourcc: str = "FFV1") -> str:
     if not frames:
-        raise StegoError("Nessun frame da scrivere.")
+        raise StegoError("No frames to write.")
     height, width = frames[0].shape[:2]
     writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*fourcc), fps, (width, height))
     if not writer.isOpened():
-        raise StegoError(f"Impossibile creare il video: {output_path}")
+        raise StegoError(f"Unable to create video: {output_path}")
     try:
         for frame in frames:
             writer.write(frame)
@@ -122,4 +122,5 @@ def extract_video_info(video_path: str) -> dict:
         }
     finally:
         cap.release()
+
 

@@ -38,7 +38,7 @@ class RoundtripTests(unittest.TestCase):
         return directory
 
     def test_text_roundtrip_video_lsb(self) -> None:
-        payload = self.encoder.make_payload(text="Messaggio segreto di test")
+        payload = self.encoder.make_payload(text="Secret test message")
         output_path = self.temp_dir / "video_encoded.avi"
         options = {
             "procedural": True,
@@ -136,4 +136,5 @@ class RoundtripTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

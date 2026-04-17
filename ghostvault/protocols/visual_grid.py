@@ -32,7 +32,7 @@ class VisualGridProtocol(ProtocolBase):
         bits = np.unpackbits(np.frombuffer(packet, dtype=np.uint8))
         report = estimate_visual_grid_capacity(frame_count, grid_cols, grid_rows)
         if len(bits) > report.raw_capacity_bytes * 8:
-            raise CapacityError("Capacita visual grid insufficiente.")
+            raise CapacityError("Insufficient visual-grid capacity.")
 
         output_dir = ensure_dir(options.get("output_dir", "visual_grid_output"))
         video_path = str(output_dir / options.get("output_video", "visual_grid.avi"))
@@ -45,7 +45,7 @@ class VisualGridProtocol(ProtocolBase):
             (width, height),
         )
         if not writer.isOpened():
-            raise StegoError(f"Impossibile creare il video visual grid: {video_path}")
+            raise StegoError(f"Unable to create visual-grid video: {video_path}")
 
         cursor = 0
         try:
@@ -63,7 +63,7 @@ class VisualGridProtocol(ProtocolBase):
                 writer.write(canvas)
                 cv2.imwrite(str(Path(output_dir) / f"grid_{idx:04d}.png"), canvas)
                 if progress:
-                    progress((idx + 1) / frame_count * 100.0, f"Creazione grid frame {idx + 1}/{frame_count}")
+                    progress((idx + 1) / frame_count * 100.0, f"Creating grid frame {idx + 1}/{frame_count}")
         finally:
             writer.release()
 
@@ -104,13 +104,14 @@ class VisualGridProtocol(ProtocolBase):
                                 return {"payload": bytes(payload[:expected_len]), "frame_count": meta["frame_count"]}
                 frame_idx += 1
                 if progress:
-                    progress(frame_idx / max(1, meta["frame_count"]) * 100.0, f"Analisi grid frame {frame_idx}/{meta['frame_count']}")
+                    progress(frame_idx / max(1, meta["frame_count"]) * 100.0, f"Analyzing grid frame {frame_idx}/{meta['frame_count']}")
         finally:
             cap.release()
 
         if expected_len is None:
-            raise StegoError("Payload visual grid insufficiente.")
+            raise StegoError("Insufficient visual-grid payload.")
         if len(payload) < expected_len:
-            raise StegoError("Payload visual grid incompleto.")
+            raise StegoError("Incomplete visual-grid payload.")
         return {"payload": bytes(payload[:expected_len]), "frame_count": meta["frame_count"]}
+
 

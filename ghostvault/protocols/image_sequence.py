@@ -37,7 +37,7 @@ class ImageSequenceProtocol(ProtocolBase):
         packet = struct.pack(">Q", len(payload)) + payload
         bits = bytes_to_bits(packet)
         if len(bits) > report.raw_capacity_bytes * 8:
-            raise CapacityError("Capacita sequenza immagini insufficiente.")
+            raise CapacityError("Insufficient image-sequence capacity.")
 
         output_dir = ensure_dir(options["output_dir"])
         prefix = options.get("prefix", "frame")
@@ -56,12 +56,12 @@ class ImageSequenceProtocol(ProtocolBase):
                 bit_index += take
             out_path = output_dir / f"{prefix}_{idx:05d}.png"
             if not cv2.imwrite(str(out_path), mutable):
-                raise StegoError(f"Impossibile scrivere l'immagine: {out_path}")
+                raise StegoError(f"Unable to write image: {out_path}")
             if progress:
-                progress((idx + 1) / max(1, total_images) * 100.0, f"Embedding immagine {idx + 1}/{total_images}")
+                progress((idx + 1) / max(1, total_images) * 100.0, f"Embedding image {idx + 1}/{total_images}")
 
         if bit_index < len(bits):
-            raise CapacityError("Payload non completamente scritto nella sequenza.")
+            raise CapacityError("Payload was not fully written into the sequence.")
         return {"output_dir": str(output_dir), "image_count": meta["image_count"], "capacity": report}
 
     def decode(self, options: dict, progress: callable | None = None) -> dict:
@@ -75,7 +75,7 @@ class ImageSequenceProtocol(ProtocolBase):
         for idx, path in enumerate(files):
             frame = cv2.imread(str(path), cv2.IMREAD_COLOR)
             if frame is None:
-                raise StegoError(f"Immagine non leggibile: {path}")
+                raise StegoError(f"Unreadable image: {path}")
             flat = frame.reshape(-1)
             for channel_bit in range(lsb_count):
                 bit_plane = ((flat >> channel_bit) & 1).astype(np.uint8)
@@ -94,11 +94,12 @@ class ImageSequenceProtocol(ProtocolBase):
                         if len(payload) >= expected_len:
                             return {"payload": bytes(payload[:expected_len]), "image_count": len(files)}
             if progress:
-                progress((idx + 1) / max(1, len(files)) * 100.0, f"Lettura immagine {idx + 1}/{len(files)}")
+                progress((idx + 1) / max(1, len(files)) * 100.0, f"Reading image {idx + 1}/{len(files)}")
 
         if expected_len is None:
-            raise StegoError("Nessun dato estraibile dalla sequenza immagini.")
+            raise StegoError("No extractable data found in the image sequence.")
         if len(payload) < expected_len:
-            raise StegoError("Payload immagini incompleto.")
+            raise StegoError("Incomplete image payload.")
         return {"payload": bytes(payload[:expected_len]), "image_count": len(files)}
+
 

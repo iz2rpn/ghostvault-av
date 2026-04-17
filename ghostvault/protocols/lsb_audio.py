@@ -49,7 +49,7 @@ class LSBAudioProtocol(ProtocolBase):
         packet = struct.pack(">Q", len(payload)) + payload
         bits = bytes_to_bits(packet)
         if len(bits) > report.raw_capacity_bytes * 8:
-            raise CapacityError("Capacita audio insufficiente.")
+            raise CapacityError("Insufficient audio capacity.")
 
         bit_index = 0
         input_wave = wave.open(input_audio, "rb")
@@ -81,7 +81,7 @@ class LSBAudioProtocol(ProtocolBase):
             output_wave.close()
 
         if bit_index < len(bits):
-            raise CapacityError("Payload non completamente scritto nell'audio.")
+            raise CapacityError("Payload was not fully written into the audio.")
         return {
             "output_path": options["output_audio"],
             "sample_count": meta["sample_count"],
@@ -136,18 +136,19 @@ class LSBAudioProtocol(ProtocolBase):
                                 }
                 processed_frames += len(chunk) // max(1, meta["channels"])
                 if progress:
-                    progress(processed_frames / max(1, total_frames) * 100.0, f"Lettura audio {processed_frames}/{total_frames} frame")
+                    progress(processed_frames / max(1, total_frames) * 100.0, f"Reading audio {processed_frames}/{total_frames} frame")
         finally:
             wav_in.close()
 
         if expected_len is None:
-            raise StegoError("Nessun dato audio disponibile.")
+            raise StegoError("No audio data available.")
         if len(payload) < expected_len:
-            raise StegoError("Payload audio incompleto.")
+            raise StegoError("Incomplete audio payload.")
         return {
             "payload": bytes(payload[:expected_len]),
             "sample_count": meta["sample_count"],
             "sample_rate": meta["sample_rate"],
             "channels": meta["channels"],
         }
+
 

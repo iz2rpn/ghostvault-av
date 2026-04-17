@@ -32,7 +32,7 @@ def read_wav(path: str) -> tuple[np.ndarray, dict]:
         framerate = wav_file.getframerate()
         frame_count = wav_file.getnframes()
         if sampwidth != 2:
-            raise StegoError("Sono supportati solo WAV PCM 16-bit.")
+            raise StegoError("Only 16-bit PCM WAV files are supported.")
         frames = wav_file.readframes(frame_count)
     samples = np.frombuffer(frames, dtype="<i2").copy()
     return samples, {
@@ -51,7 +51,7 @@ def probe_wav(path: str) -> dict:
         framerate = wav_file.getframerate()
         frame_count = wav_file.getnframes()
         if sampwidth != 2:
-            raise StegoError("Sono supportati solo WAV PCM 16-bit.")
+            raise StegoError("Only 16-bit PCM WAV files are supported.")
     return {
         "channels": channels,
         "sample_rate": framerate,
@@ -68,4 +68,5 @@ def write_wav(path: str, samples: np.ndarray, sample_rate: int, channels: int) -
         wav_file.setframerate(sample_rate)
         wav_file.writeframes(samples.astype("<i2").tobytes())
     return path
+
 

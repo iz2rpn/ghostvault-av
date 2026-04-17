@@ -17,3 +17,4 @@ def build_registry() -> ProtocolRegistry:
     registry.register(VisualGridProtocol())
     registry.register(SSTVLikeProtocol())
     return registry
+

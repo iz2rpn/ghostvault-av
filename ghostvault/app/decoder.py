@@ -21,8 +21,8 @@ class DecodeManager:
         extracted = self.registry.get(protocol_name).decode(options, progress)
         _stream_id, envelope = defragment_stream(extracted["payload"])
         decoded = parse_envelope(envelope, password)
-        self.logger.info("Decode completato: %s bytes ricostruiti", len(decoded.data))
-        self.logger.info("SHA-256 verificato: %s", decoded.metadata.original_sha256)
+        self.logger.info("Decode completed: %s bytes recovered", len(decoded.data))
+        self.logger.info("SHA-256 verified: %s", decoded.metadata.original_sha256)
         return decoded
 
     def autodetect_and_decode(self, password: str, options: dict[str, Any], progress: ProgressCallback | None = None) -> tuple[str, DecodedPayload]:
@@ -32,11 +32,12 @@ class DecodeManager:
                 return protocol.name, self.decode(protocol.name, password, options, progress)
             except Exception as exc:
                 last_error = exc
-        raise ValidationError(f"Auto-detect fallito: {last_error}") from last_error
+        raise ValidationError(f"Auto-detect failed: {last_error}") from last_error
 
     def write_output(self, decoded: DecodedPayload, output_dir: str) -> str:
         out_dir = ensure_dir(output_dir)
         output_path = Path(out_dir) / decoded.metadata.original_name
         output_path.write_bytes(decoded.data)
         return str(output_path)
+
 

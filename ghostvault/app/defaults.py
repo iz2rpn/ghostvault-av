@@ -113,7 +113,8 @@ def build_encode_options(
         protocol_name = "sstv_like"
         options.update({"output_dir": str(output_dir / "sstv"), "width": 512, "height": 512})
     else:
-        raise ValueError("Carrier non supportato.")
+        raise ValueError("Unsupported carrier.")
 
     return protocol_name, options
+
 

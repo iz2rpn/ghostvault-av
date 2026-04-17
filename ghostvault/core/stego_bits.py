@@ -27,3 +27,4 @@ class BitCollector:
             return bytes([value])
         return b""
 
+
